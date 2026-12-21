@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuestionario de agenda</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mut:light-dark(#625b57,#a99e98);--line:light-dark(#e4dfdb,#2f2622);--chip:light-dark(#f3f0ed,#1f1714);--acc:#ff4a1c;--accd:light-dark(#d93a10,#ff6a42);--hd:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:var(--hd);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.top{padding:28px 20px 18px;display:flex;gap:20px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:8px 0 0;color:#cfc7c2;max-width:62ch}
+#st{font-size:14px;color:#cfc7c2;white-space:nowrap}
+.bar{position:relative;height:64px;background:#2a2421;overflow:hidden}
+#fill{position:absolute;inset:0 auto 0 0;width:0;background:var(--acc);transition:width .4s}
+.bar .big{position:absolute;right:20px;top:8px;font-size:44px;color:#fff;mix-blend-mode:difference}
+.bar small{position:absolute;left:20px;top:22px;font-size:15px;color:#fff;font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;max-width:1240px;margin:0 auto;scrollbar-width:thin}
+nav button{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:22px;padding:8px 14px;font:500 14px "Instrument Sans",sans-serif;min-height:40px;cursor:pointer}
+nav button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button.done{border-color:var(--acc)}
+nav button b{font-weight:600;color:var(--accd);margin-left:6px}
+nav button[aria-current=true] b{color:var(--acc)}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+.sh{margin-bottom:22px}
+.sh .k{color:var(--accd);font-weight:600;font-size:15px}
+h2{font-size:clamp(30px,5vw,44px);margin:4px 0 8px}
+.sh p{margin:0;color:var(--mut)}
+.q{padding:18px 0;border-top:1px solid var(--line)}
+.qt{margin:0 0 10px;font-weight:600;font-size:17px}
+.qt .n{display:inline-block;min-width:2.6em;color:var(--accd);font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:19px}
+.qt small{display:block;font-weight:400;color:var(--mut);font-size:14px;margin-left:2.6em}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-left:2.6em}
+.o{border:1.5px solid var(--line);background:var(--chip);color:var(--ink);border-radius:10px;padding:9px 14px;font:15px "Instrument Sans",sans-serif;min-height:44px;cursor:pointer;text-align:left}
+.o:hover{border-color:var(--mut)}
+.o[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+textarea,input[type=text]{width:100%;font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--chip);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.q textarea,.q input{margin-left:2.6em;width:calc(100% - 2.6em)}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cm{margin-top:22px;padding:18px;background:var(--chip);border-radius:12px}
+.cm label{font-weight:600;display:block;margin-bottom:8px}
+.cm textarea{background:var(--bg)}
+.nx{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:12px 22px;font:600 16px "Instrument Sans",sans-serif;min-height:48px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.acc{background:var(--acc);color:#fff}
+.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.fin{margin-top:36px;padding:24px;border:2px solid var(--acc);border-radius:14px}
+.fin h2{font-size:32px}
+.fin .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#out{display:none;margin-top:14px;font-size:13px;min-height:180px}
+#msg{margin-top:10px;font-weight:600;color:var(--accd)}
+details{margin-top:18px;color:var(--mut);font-size:15px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+details textarea{margin:8px 0}
+.note{font-size:14px;color:var(--mut);margin-top:30px}
+@media(max-width:600px){.opts,.qt small{margin-left:0}.q textarea,.q input{margin-left:0;width:100%}.bar .big{font-size:36px;top:12px}}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Cuestionario para la app de agenda</h1>
+      <p>Para quien maneja la agenda de la Jefa. Toque las opciones que apliquen. Puede salir y volver cuando quiera: lo que responda se guarda solo en este dispositivo.</p>
+    </div>
+    <div id="st">Guardado automático activo</div>
+  </div>
+  <div class="bar"><div id="fill"></div><small id="cnt">0 de 0 respondidas</small><span class="big" id="pct">0%</span></div>
+</header>
+<nav aria-label="Secciones"><div class="scroll" id="nav"></div></nav>
+<main>
+  <div id="sec"></div>
+  <div class="nx"><button class="btn gh" id="prev" type="button">Sección anterior</button><button class="btn" id="next" type="button">Siguiente sección</button></div>
+  <section class="fin" id="fin">
+    <h2>Enviar sus respuestas</h2>
+    <p>No tiene que terminar todo de una vez. Cuando quiera enviar lo que lleve (o al final), toque <b>Copiar respuestas</b> y péguelas en un mensaje de WhatsApp o correo a quien le compartió este enlace.</p>
+    <div class="row">
+      <button class="btn acc" id="copy" type="button">Copiar respuestas</button>
+      <a class="btn gh" id="wa" href="https://wa.me/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">Abrir WhatsApp</a>
+    </div>
+    <div id="msg" role="status"></div>
+    <textarea id="out" readonly aria-label="Respuestas en texto"></textarea>
+    <details>
+      <summary>¿Cambió de celular o computador? Recupere sus respuestas</summary>
+      <p>Pegue aquí el texto completo que copió antes (con el botón de arriba) y toque Recuperar.</p>
+      <textarea id="imp" aria-label="Texto para recuperar"></textarea>
+      <button class="btn gh" id="impb" type="button">Recuperar</button>
+    </details>
+  </section>
+  <p class="note">Las respuestas no salen de este dispositivo hasta que usted las copie y las envíe. Si borra los datos del navegador o usa modo incógnito, se pierden: en ese caso copie sus respuestas antes de cerrar.</p>
+</main>
+<script>
+{
+const SC={
+I:['Imprescindible','Importante','Deseable','No hace falta'],
+Y:['Sí','No','No sé / depende'],
+F:['Varias veces al día','Una vez al día','Algunas veces por semana','Rara vez','Nunca'],
+T:['Muy alto','Alto','Medio','Bajo'],
+V:['Día','Semana','Mes','Año','Lista de próximos eventos']
+};
+const S=[
+{t:'Sobre usted y su trabajo',d:'Para entender quién maneja la agenda y cómo lo hace hoy.',q:[
+'x|Su nombre',
+'s|¿Cuál es su cargo respecto a la Jefa?|Asistente o secretaria ejecutiva;Jefe(a) de despacho;Asesor(a);Coordinador(a) de agenda;Otro',
+'s|¿Cuánto tiempo lleva manejando la agenda de la Jefa?|Menos de 6 meses;6 a 12 meses;1 a 3 años;Más de 3 años',
+'s|¿En qué tipo de entidad trabajan?|Entidad pública nacional;Entidad pública territorial (gobernación, alcaldía);Empresa privada;ONG o fundación;Organismo internacional;Otro',
+'s|¿Cuántas horas al día dedica a la agenda?|Menos de 1;1 a 2;2 a 4;4 a 6;Más de 6',
+'m|¿Con qué lleva hoy la agenda?|Google Calendar;Outlook;Excel u hojas de cálculo;Agenda de papel;WhatsApp;Correo;Documentos Word;Una app especializada;Otra',
+'m|¿Qué le frustra más del método actual?|Información duplicada en varios lugares;Cambios de último minuto;Documentos dispersos;El equipo no ve la agenda actualizada;Cruces de horario;La Jefa no revisa la agenda;No hay historial;Es difícil desde el celular;Otro',
+'s|¿Cuánto tiempo pierde por semana por desorden en la agenda?|Nada;Menos de 1 hora;1 a 3 horas;3 a 5 horas;Más de 5 horas',
+'s|¿Maneja la agenda de otras personas además de la Jefa?|No, solo la Jefa;Sí, de 1 persona más;Sí, de 2 a 5;Más de 5',
+'Y|¿La app debería poder manejar varias agendas (varios jefes) en el futuro?',
+'T|¿Qué tan cómoda se siente usted con la tecnología?',
+'s|¿Dónde trabaja la agenda la mayor parte del tiempo?|Computador de escritorio;Portátil;Celular;Tablet;Mixto',
+'s|¿Trabaja en el mismo lugar físico que la Jefa?|Siempre;Casi siempre;A veces;Rara vez']},
+{t:'La Jefa',d:'Para la Jefa la app debe ser lo más sencilla posible. Cuéntenos cómo es ella con su agenda.',q:[
+'m|¿Cómo consulta hoy la Jefa su agenda?|Le pregunta a usted;En el celular;En papel impreso;En el computador;Por WhatsApp;Por correo;No la consulta',
+'s|¿Qué dispositivo usaría la Jefa principalmente?|iPhone;Celular Android;iPad o tablet;Computador;Reloj inteligente;No sé',
+'T|¿Qué tan cómoda se siente la Jefa con la tecnología?',
+'F|¿Con qué frecuencia mira la Jefa su agenda?',
+'m|¿En qué momentos del día la consulta?|Al despertar;Antes de salir;Entre reuniones;Al final del día;La noche anterior',
+'s|¿Qué es lo primero que la Jefa debería ver al abrir la app?|Lo siguiente que tiene;Todo el día de hoy;La semana;Lo que está pendiente de su decisión;Avisos de cambios',
+'s|¿Cuánta información de cada evento quiere ver a primera vista?|Solo hora y título;Hora, título y lugar;Hora, título, lugar y con quién;Todo el detalle',
+'s|¿La Jefa debería poder crear eventos ella misma?|Sí, libremente;Sí, pero quedan como propuesta para usted;No, solo consulta',
+'Y|¿Debería poder aceptar, rechazar o pedir cambios a eventos que se le proponen?',
+'Y|¿Le sirve letra grande o alto contraste?',
+'Y|¿Le gustaría escuchar en voz el resumen de su día?',
+'s|¿Le gustaría recibir un resumen automático de su agenda?|Sí, en la mañana;Sí, la noche anterior;Ambos;No',
+'m|¿Por qué medio le llegaría mejor ese resumen?|Notificación de la app;WhatsApp;Correo;Mensaje de texto (SMS)',
+'s|¿Cuántos toques aceptaría la Jefa para llegar al detalle de un evento?|1;2;3;Más de 3',
+'s|¿La Jefa necesita ver documentos desde la app?|Sí, siempre;Solo los más importantes;No, de eso se encarga usted',
+'s|¿La Jefa participa en las conversaciones sobre los temas?|Sí, escribe;Prefiere notas de voz;Solo lee;No participa',
+'Y|¿Sirve una lista de "por preparar" con lo que debe leer antes de cada reunión?',
+'s|¿Cómo preferiría entrar a la app la Jefa?|Huella o reconocimiento facial;PIN corto;Contraseña;Enlace que llega por correo o WhatsApp;Sin tener que entrar (siempre abierta en su celular)',
+'m|¿En qué idiomas debe estar la app?|Español;Inglés;Otro',
+'x|En sus palabras, ¿qué haría feliz a la Jefa con esta app?']},
+{t:'Equipo y permisos',d:'Quiénes más trabajan con la agenda y qué puede ver o hacer cada uno.',q:[
+'s|¿Cuántas personas, además de usted, tocan la agenda?|Ninguna;1;2 a 3;4 a 6;Más de 6',
+'m|¿Qué roles participan?|Asistente principal;Asistente de apoyo;Jefe(a) de despacho;Asesores;Escoltas o seguridad;Conductor;Prensa o comunicaciones;Protocolo;Familia;Otro',
+'s|¿Quién decide si un evento entra a la agenda?|La Jefa;Usted;Jefe(a) de despacho;Un comité;Depende del caso',
+'s|¿Todos deben ver toda la agenda?|Sí;No, cada rol ve solo lo suyo;No, hay eventos privados',
+'m|¿Qué tipos de permiso necesita?|Administrador;Editor;Solo lectura;Lectura parcial (sin detalles);Invitado externo temporal',
+'Y|¿El conductor o escolta debe ver solo horas y direcciones?',
+'Y|¿Prensa debe ver solo los eventos públicos?',
+'Y|¿Necesita asignar tareas a otras personas (por ejemplo, preparar un documento)?',
+'I|Saber quién creó o cambió cada evento',
+'Y|¿Necesita reemplazos o turnos (por ejemplo, cuando usted está de vacaciones)?',
+'Y|¿Personas externas deberían poder pedir una reunión con un formulario?',
+'s|¿Quién atiende hoy las solicitudes de reunión?|Usted;Otra asistente;Jefe(a) de despacho;La Jefa directamente;Varias personas',
+'s|¿Cuántas solicitudes de reunión llegan por semana?|Menos de 5;5 a 15;15 a 40;Más de 40',
+'m|¿Por dónde llegan las solicitudes?|Correo;WhatsApp;Llamada;Oficio o carta física;En persona;Sistema de correspondencia;Redes sociales']},
+{t:'Tipos de eventos',d:'Qué clase de compromisos tiene la Jefa y cómo cambian.',q:[
+'s|¿Cuántos eventos tiene la Jefa en un día normal?|1 a 3;4 a 6;7 a 10;Más de 10',
+'m|¿Qué tipos de eventos maneja?|Reunión interna;Reunión con externos;Audiencia o cita ciudadana;Evento público o discurso;Consejo, comité o junta;Entrevista con medios;Viaje;Visita de campo;Videollamada;Llamada;Almuerzo o comida de trabajo;Personal o familiar;Tiempo bloqueado para trabajar;Firma de documentos;Ceremonia o protocolo',
+'I|Colores distintos por tipo de evento',
+'s|¿Los eventos deberían tener prioridad?|Sí, 3 niveles (alta, media, baja);Sí, 5 niveles;No',
+'m|¿Qué estados puede tener un evento?|Tentativo;Por confirmar;Confirmado;Cancelado;Aplazado;Realizado',
+'Y|¿Hay eventos privados que solo deben ver usted y la Jefa?',
+'s|¿Cuántos eventos se repiten (semanales, mensuales)?|Muchos;Algunos;Pocos;Ninguno',
+'m|¿Qué repeticiones usa?|Diaria;Semanal;Cada 15 días;Mensual;Anual (cumpleaños, fechas);Personalizada',
+'Y|¿Hay eventos de todo el día o de varios días?',
+'Y|¿Hay eventos con varias partes o lugares (una agenda dentro del evento)?',
+'Y|¿Necesita bloques de tiempo protegido que nadie pueda ocupar?',
+'Y|¿Necesita fechas especiales (cumpleaños, aniversarios, fechas institucionales)?',
+'Y|¿Necesita ver plazos y vencimientos que no son reuniones?',
+'Y|¿Hay que distinguir presencial, virtual e híbrido?',
+'s|¿Maneja eventos en otras zonas horarias?|Nunca;A veces;Con frecuencia',
+'s|¿Cuánto cambia la agenda?|Casi nunca;Algunos cambios por semana;Cambios todos los días;Varios cambios al día']},
+{t:'Detalle de cada evento',d:'Qué tan importante es que cada evento guarde esta información. Esto es lo que usted cargará.',q:[
+'I|Título del evento',
+'I|Fecha, hora de inicio y hora de fin',
+'I|Lugar con dirección exacta',
+'I|Mapa o ubicación para abrir en Waze o Google Maps',
+'I|Enlace de videollamada',
+'I|Quién convoca u organiza',
+'I|Asistentes internos',
+'I|Asistentes externos con su cargo',
+'I|Contacto del enlace o la persona responsable',
+'I|Objetivo de la reunión',
+'I|Orden del día o temas a tratar',
+'I|Antecedentes y contexto',
+'I|Puntos clave que la Jefa debe decir',
+'I|Código de vestimenta',
+'I|Logística (transporte, parqueadero, acceso)',
+'I|Tiempo de desplazamiento',
+'I|Seguridad y protocolo',
+'I|Si habrá prensa o medios',
+'I|Documentos adjuntos',
+'I|Notas privadas (solo para el equipo)',
+'I|Resultado, acta y compromisos después del evento',
+'I|Fotos del evento',
+'I|Costos o presupuesto',
+'I|Número de contacto de emergencia']},
+{t:'Vistas: día, semana, mes, año',d:'Cómo quieren ver la agenda.',q:[
+'V|¿Qué vista usa usted más?',
+'V|¿Qué vista usaría más la Jefa?',
+'I|Vista del día',
+'I|Vista de la semana',
+'I|Vista del mes',
+'I|Vista del año',
+'I|Vista de lista con los próximos eventos',
+'s|En la vista del año, ¿qué debe mostrarse?|Solo qué días están ocupados (tipo mapa de calor);Los eventos importantes;Viajes y fechas clave;Todo',
+'s|En la vista de la semana, ¿se incluyen sábado y domingo?|Sí;No;Que se pueda escoger',
+'s|¿Cuál es el horario típico de la Jefa?|Desde antes de las 7 a. m.;De 7 a. m. a 5 p. m.;De 8 a. m. a 6 p. m.;Hasta tarde en la noche;Muy variable',
+'Y|¿Le sirve una línea de tiempo del día con una marca de "ahora"?',
+'Y|¿Necesita ver juntas las agendas de varios miembros del equipo?',
+'m|¿Qué filtros necesita?|Por tipo;Por estado;Por persona;Por lugar;Por prioridad;Por etiqueta',
+'s|¿Con qué frecuencia imprime o exporta la agenda a PDF?|Todos los días;Cada semana;Rara vez;Nunca',
+'m|¿Qué formatos de impresión le sirven?|Tarjeta del día (de bolsillo);Hoja semanal;Hoja mensual;Ficha completa del evento con antecedentes',
+'Y|¿Se mostraría la agenda en una pantalla grande en la oficina?']},
+{t:'Crear y editar eventos',d:'Cómo carga usted la información.',q:[
+'m|¿Desde dónde quiere crear eventos?|Computador;Celular;Reenviando un correo;Desde WhatsApp;Dictando por voz',
+'I|Plantillas de eventos (por ejemplo, "Consejo de gobierno")',
+'I|Duplicar un evento',
+'I|Mover eventos arrastrándolos',
+'I|Aviso de cruces de horario',
+'Y|¿Dejar automáticamente un margen entre eventos?',
+'I|Calcular el tiempo de desplazamiento entre lugares',
+'I|Historial de cambios (quién y cuándo)',
+'I|Deshacer cambios',
+'s|Al cancelar un evento, ¿avisar a los asistentes?|Sí, automáticamente;Sí, pero preguntando antes;No',
+'Y|¿Necesita una lista de eventos pendientes que aún no tienen fecha?',
+'I|Que la app sugiera horarios libres',
+'Y|Al reprogramar, ¿guardar la fecha original?',
+'I|Crear un evento leyendo un oficio o PDF (que llene los datos solo)']},
+{t:'Adjuntos y documentos',d:'Qué documentos se suben y cómo se usan.',q:[
+'m|¿Qué tipos de archivo adjunta?|PDF;Word;Excel;PowerPoint;Imágenes;Audios;Videos;Enlaces;Oficios escaneados',
+'s|¿Cuántos documentos tiene un evento normalmente?|0 a 1;2 a 3;4 a 10;Más de 10',
+'s|¿Qué tamaño tienen los archivos más pesados?|Menos de 5 MB;5 a 25 MB;25 a 100 MB;Más de 100 MB;No sé',
+'I|Ver documentos sin descargarlos',
+'I|Que la Jefa pueda subrayar o anotar documentos',
+'I|Firma electrónica de documentos',
+'I|Versiones de un mismo documento',
+'I|Marcar un documento como "leído por la Jefa"',
+'I|Documentos confidenciales con acceso restringido',
+'Y|¿Necesita un archivo general de documentos, no ligado a un evento?',
+'m|¿Dónde guardan hoy los documentos?|Google Drive;OneDrive o SharePoint;Dropbox;En el correo;En una carpeta del computador;En físico;Sistema de gestión documental de la entidad',
+'I|Conectar con esa herramienta en vez de volver a subir los archivos',
+'I|Subir fotos o escanear desde el celular',
+'s|¿Cuánto tiempo hay que guardar los documentos?|1 año;2 a 5 años;Indefinidamente;Lo que exija la ley;No sé',
+'I|Resumen automático de documentos largos para la Jefa',
+'I|Una carpeta de preparación por evento (todo en un solo PDF)']},
+{t:'Conversaciones sobre los temas',d:'Cómo discuten entre ustedes los asuntos de la agenda.',q:[
+'m|¿Cómo se discuten hoy los temas?|WhatsApp;Correo;Reuniones;Llamadas;Teams o Slack;En persona',
+'I|Comentarios dentro de cada evento',
+'I|Temas que no son un evento y duran semanas (asuntos en seguimiento)',
+'I|Mencionar a una persona para que le llegue el aviso (@nombre)',
+'I|Notas de voz',
+'I|Adjuntar archivos en los comentarios',
+'I|Marcar "visto" o reaccionar',
+'I|Marcar un tema como resuelto',
+'I|Dejar registradas las decisiones de la Jefa',
+'I|Encuestas rápidas dentro de un tema',
+'Y|¿Mensajes privados entre usuarios?',
+'Y|¿Personas externas participan en las conversaciones?',
+'m|¿Qué estados debe tener un tema?|Abierto;En análisis;Esperando a la Jefa;Decidido;Archivado',
+'Y|¿La Jefa debe ver solo los temas que necesitan su decisión?']},
+{t:'Avisos y recordatorios',d:'Cuándo y cómo avisar.',q:[
+'m|¿Por qué medios deben llegar los avisos?|Notificación en el celular;Correo;WhatsApp;Mensaje de texto (SMS);Llamada automática',
+'s|¿Con cuánta anticipación recordar un evento?|5 minutos;15 minutos;30 minutos;1 hora;Que se escoja en cada evento',
+'Y|¿Recordatorio el día anterior?',
+'s|¿De qué cambios se avisa a la Jefa?|Todos;Solo los importantes;Solo los del mismo día;Ninguno, se lo dice usted',
+'I|Avisar al equipo cuando hay cambios',
+'Y|¿Horario de silencio (sin avisos en la noche)?',
+'I|Aviso de documentos pendientes por revisar',
+'I|Aviso si un evento sigue sin confirmar pocos días antes',
+'I|Resumen semanal para el equipo',
+'I|Avisos de plazos y vencimientos',
+'I|Confirmación de que se leyó un aviso urgente',
+'I|Recordatorios a los asistentes externos']},
+{t:'Contactos y participantes',d:'Con quién se reúne la Jefa.',q:[
+'I|Directorio de contactos dentro de la app',
+'m|¿Qué datos guardar de cada contacto?|Nombre;Cargo;Entidad;Teléfono;Correo;Asistente del contacto;Foto;Notas e historial;Cumpleaños',
+'I|Historial de reuniones con cada contacto',
+'I|Enviar invitaciones a externos desde la app',
+'I|Que los externos confirmen asistencia',
+'I|Registro de visitantes o control de acceso',
+'I|Agrupar contactos (por entidad, gabinete, etc.)',
+'m|¿De dónde importar los contactos?|Google;Outlook;Excel;Celular;No hace falta',
+'s|¿Cuántos contactos calcula que hay?|Menos de 100;100 a 500;500 a 2.000;Más de 2.000',
+'I|Foto de los participantes para que la Jefa los reconozca']},
+{t:'Viajes y logística',d:'Desplazamientos de la Jefa.',q:[
+'s|¿Con qué frecuencia viaja la Jefa?|Varias veces por semana;Cada semana;Cada mes;Ocasionalmente;Nunca',
+'m|¿Qué viajes hace?|Locales (en la ciudad);Regionales;Nacionales;Internacionales',
+'I|Guardar itinerarios (vuelos, hoteles)',
+'I|Documentos de viaje (pasaporte, visas)',
+'I|Itinerario minuto a minuto en el destino',
+'I|Asignar conductor y vehículo',
+'I|Clima en el destino',
+'I|Gastos y viáticos',
+'Y|¿Compartir la ubicación en tiempo real con el equipo?',
+'I|Contactos de emergencia en el destino']},
+{t:'Conexión con otras herramientas',d:'Con qué debe hablar la app.',q:[
+'m|¿Con qué calendario sincronizar?|Google Calendar;Outlook;Calendario de Apple;Ninguno',
+'s|¿En qué sentido sincronizar?|Solo traer eventos;Solo enviar eventos;En ambos sentidos;No sincronizar',
+'I|Conexión con el correo',
+'I|Conexión con WhatsApp',
+'m|¿Qué videollamadas usan?|Zoom;Microsoft Teams;Google Meet;Webex;Otra',
+'Y|¿Hay que conectar con el sistema de correspondencia o gestión documental de la entidad?',
+'s|¿Ya tienen firma digital?|Sí;No;No sé',
+'I|Exportar a Excel',
+'I|Calendario de festivos del país',
+'I|Asistente de inteligencia artificial para redactar y resumir']},
+{t:'Seguridad y privacidad',d:'Qué tan protegida debe estar la información.',q:[
+'s|¿Qué tan confidencial es la agenda?|Muy alta;Alta;Media;Baja',
+'I|Verificación en dos pasos al entrar',
+'I|Bloqueo automático por inactividad',
+'I|Registro de quién vio qué',
+'I|Borrar los datos a distancia si se pierde un celular',
+'I|Marca de agua en documentos',
+'I|Impedir descargas o capturas de documentos sensibles',
+'m|¿Qué normas deben cumplirse?|Protección de datos personales;Transparencia y acceso a la información pública;Archivo y gestión documental;Políticas internas de sistemas;No sé',
+'s|¿Dónde deben quedar los datos?|En la nube de un proveedor reconocido;En servidores de la entidad;Me es indiferente;No sé',
+'Y|¿Se debe publicar una parte de la agenda (agenda pública por transparencia)?',
+'I|Copias de seguridad automáticas',
+'s|¿Quién administraría los usuarios?|Usted;El área de sistemas;Jefe(a) de despacho;Otro']},
+{t:'Búsqueda, historial e informes',d:'Lo que se consulta después.',q:[
+'I|Buscar en toda la agenda',
+'I|Buscar dentro de los documentos',
+'s|¿Hasta cuándo atrás consulta la agenda?|1 mes;6 meses;1 año;Varios años',
+'m|¿Qué informes le servirían?|Horas en reuniones por tipo;Reuniones por entidad o contacto;Eventos cancelados;Compromisos pendientes;Viajes;Ninguno',
+'I|Seguimiento a los compromisos que salen de las reuniones',
+'I|Informe mensual de gestión automático',
+'I|Tablero con indicadores',
+'I|Etiquetas libres',
+'I|Exportar el historial',
+'I|Archivo de actas']},
+{t:'Celular y aspectos técnicos',d:'Dónde y cómo se usaría.',q:[
+'I|Que funcione sin internet',
+'s|¿Cómo prefieren la app?|App descargable de la tienda;Página web en el navegador;Ambas;Me es indiferente',
+'I|Widget en la pantalla de inicio del celular',
+'Y|¿Conexión con reloj inteligente?',
+'s|¿Cómo es la conexión a internet habitual?|Buena siempre;Buena en oficina, mala fuera;Mala con frecuencia',
+'s|¿Cuántas personas usarían la app en total?|1 a 3;4 a 10;11 a 25;Más de 25',
+'s|¿Hay presupuesto para la app?|No hay;Bajo;Medio;Alto;No sé',
+'s|¿Para cuándo la necesitan?|En 1 mes;En 3 meses;En 6 meses;Sin prisa']},
+{t:'Prioridades y cierre',d:'Lo más importante, en sus palabras.',q:[
+'m5|Escoja las 5 cosas más importantes de la app|Vista muy sencilla para la Jefa;Detalle completo de cada evento;Subir documentos;Conversaciones por tema;Avisos y recordatorios;Alerta de cruces;Sincronizar con el calendario actual;Viajes y logística;Contactos;Informes;Seguridad;Funcionar sin internet',
+'x|¿Qué NUNCA debe pasar con esta app?',
+'x|¿Qué odiaría la Jefa de una app de agenda?',
+'x|Describa un día típico de la Jefa',
+'x|Describa el día más difícil de agenda que recuerde',
+'x|¿Qué nombre le pondría a la app?',
+'Y|¿Estaría disponible para una conversación corta de seguimiento?',
+'x|Cualquier otra cosa que debamos saber']}
+];
+// parse
+const Q=[];
+S.forEach((s,si)=>{s.q=s.q.map((x,qi)=>{const p=x.split('|'),k=p[0];let ty=k[0],mx=+k.slice(1)||0,o=null;
+ if(SC[k]){ty='s';o=SC[k]}else if(p[2])o=p[2].split(';');
+ const q={id:si+'-'+qi,ty,mx,t:p[1],o,si,n:Q.length+1};Q.push(q);return q})});
+const KEY='cuestionario-agenda-v1';
+let A={},cur=0,ts=0;
+const $=i=>document.getElementById(i);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has=v=>Array.isArray(v)?v.length>0:!!(v&&String(v).trim());
+const scored=Q.filter(q=>q.ty!=='x');
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.A){A=d.A;cur=d.cur|0;ts=d.ts||0}}catch(e){}}
+let tm;
+function save(){ts=Date.now();clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({A,cur,ts}));stat('Guardado en este dispositivo · '+new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}))}catch(e){stat('No se pudo guardar aquí: copie sus respuestas antes de cerrar')}},400)}
+function stat(t){$('st').textContent=t}
+function prog(){const a=scored.filter(q=>has(A[q.id])).length;const p=Math.round(a*100/scored.length);
+ $('fill').style.width=p+'%';$('pct').textContent=p+'%';$('cnt').textContent=a+' de '+scored.length+' respondidas';
+ document.querySelectorAll('#nav button').forEach((b,i)=>{const qs=S[i].q.filter(q=>q.ty!=='x'),d=qs.filter(q=>has(A[q.id])).length;b.querySelector('b').textContent=d+'/'+qs.length;b.classList.toggle('done',d===qs.length)})}
+function nav(){$('nav').innerHTML=S.map((s,i)=>`<button type="button" data-s="${i}" aria-current="${i===cur}">${esc(s.t)}<b></b></button>`).join('')}
+function qh(q){
+ const v=A[q.id];
+ if(q.ty==='x')return `<div class="q"><p class="qt"><span class="n">${q.n}</span>${esc(q.t)}<small>Respuesta libre (opcional)</small></p>${q.si===0&&q.n===1?`<input type="text" id="f${q.id}" data-q="${q.id}" value="${esc(v||'')}" autocomplete="name">`:`<textarea id="f${q.id}" data-q="${q.id}">${esc(v||'')}</textarea>`}</div>`;
+ const sel=o=>q.ty==='s'?v===o:Array.isArray(v)&&v.includes(o);
+ const hint=q.ty==='m'?(q.mx?`Escoja hasta ${q.mx}`:'Puede escoger varias'):'Escoja una';
+ return `<div class="q" id="q${q.id}"><p class="qt"><span class="n">${q.n}</span>${esc(q.t)}<small>${hint}</small></p><div class="opts">${q.o.map(o=>`<button type="button" class="o" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel(o)}">${esc(o)}</button>`).join('')}</div></div>`}
+function render(){const s=S[cur];
+ $('sec').innerHTML=`<div class="sh"><span class="k">Sección ${cur+1} de ${S.length}</span><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p></div>${s.q.map(qh).join('')}<div class="cm"><label for="fc${cur}">Comentarios u otras opciones de esta sección (opcional)</label><textarea id="fc${cur}" data-q="${cur}-c">${esc(A[cur+'-c']||'')}</textarea></div>`;
+ document.querySelectorAll('#nav button').forEach((b,i)=>b.setAttribute('aria-current',i===cur));
+ $('prev').style.visibility=cur?'visible':'hidden';
+ $('next').textContent=cur<S.length-1?'Siguiente sección':'Ir a enviar';
+ prog()}
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));render();save();window.scrollTo({top:document.querySelector('nav').offsetTop,behavior:'auto'});document.querySelector('#nav [aria-current=true]')?.scrollIntoView({inline:'center',block:'nearest'})}
+function text(){const L=['CUESTIONARIO APP DE AGENDA','Respondido por: '+(A['0-0']||'(sin nombre)'),'Fecha: '+new Date().toLocaleString('es'),''];
+ S.forEach((s,si)=>{L.push('== '+(si+1)+'. '+s.t.toUpperCase()+' ==');s.q.forEach(q=>{const v=A[q.id];L.push(q.n+'. '+q.t+': '+(has(v)?(Array.isArray(v)?v.join('; '):v):'—'))});if(has(A[si+'-c']))L.push('Comentarios: '+A[si+'-c']);L.push('')});
+ L.push('### DATOS ###',JSON.stringify(A));return L.join('\n')}
+// events
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)});
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>{if(cur<S.length-1)go(cur+1);else $('fin').scrollIntoView({behavior:'smooth'})});
+$('sec').addEventListener('click',e=>{const b=e.target.closest('.o');if(!b)return;const q=Q.find(x=>x.id===b.dataset.q),o=b.dataset.v;
+ if(q.ty==='s')A[q.id]=A[q.id]===o?'':o;
+ else{let a=Array.isArray(A[q.id])?A[q.id].slice():[];if(a.includes(o))a=a.filter(x=>x!==o);else{if(q.mx&&a.length>=q.mx){stat('Máximo '+q.mx+' opciones: quite una para escoger otra');return}a.push(o)}A[q.id]=a}
+ b.parentNode.querySelectorAll('.o').forEach(x=>x.setAttribute('aria-pressed',q.ty==='s'?A[q.id]===x.dataset.v:A[q.id].includes(x.dataset.v)));prog();save()});
+$('sec').addEventListener('input',e=>{const t=e.target;if(t.dataset.q){A[t.dataset.q]=t.value;prog();save()}});
+$('copy').addEventListener('click',async()=>{const t=text(),o=$('out');o.value=t;try{await navigator.clipboard.writeText(t);$('msg').textContent='Copiado. Ahora péguelo en WhatsApp o en un correo y envíelo.';o.style.display='none'}catch(e){o.style.display='block';o.focus();o.select();$('msg').textContent='Seleccione todo el texto de abajo, cópielo y envíelo.'}});
+$('impb').addEventListener('click',()=>{const t=$('imp').value,i=t.indexOf('### DATOS ###');try{const d=JSON.parse(t.slice(i+13).trim());if(i<0||typeof d!=='object')throw 0;A=Object.assign({},A,d);render();save();$('imp').value='';stat('Respuestas recuperadas')}catch(e){stat('No se pudo leer el texto: péguelo completo, incluida la última línea')}});
+// boot
+function start(d){load();if(d&&d.A&&(d.ts||0)>=ts){A=d.A;cur=d.cur|0;ts=d.ts}nav();render()}
+window.claude?.hot?.snapshot?.(()=>({A,cur,ts}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
